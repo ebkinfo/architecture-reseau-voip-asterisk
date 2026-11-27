@@ -1,0 +1,173 @@
+Using 2870 out of 245752 bytes
+!
+! Last configuration change at 13:45:01 UTC Wed Nov 25 2026
+!
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname Gandalf
+!
+boot-start-marker
+boot-end-marker
+!
+! card type command needed for slot/vwic-slot 0/0
+!
+no aaa new-model
+!
+!
+dot11 syslog
+ip source-route
+!
+!
+ip cef
+!
+!
+ip domain name lab.local
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+voice-card 0
+!
+!
+!
+!
+!
+license udi pid CISCO2811 sn FCZ1204708F
+username admin privilege 15 secret 5 $1$k7pt$Ox1jBRKWvTxfyuhnzGM330
+!
+redundancy
+!
+!
+ip ssh time-out 60
+ip ssh version 2
+!
+!
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/0
+ no ip address
+ ip virtual-reassembly
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/0.13
+ encapsulation dot1Q 13
+ ip address 192.168.13.254 255.255.255.0
+ ip access-group Data_ACL in
+ ip nat inside
+ ip virtual-reassembly
+!
+interface FastEthernet0/0.23
+ encapsulation dot1Q 23
+ ip address 192.168.23.254 255.255.255.0
+ ip access-group TOIP_ACL in
+ ip nat inside
+ ip virtual-reassembly
+!
+interface FastEthernet0/0.33
+ encapsulation dot1Q 33
+ ip address 192.168.33.254 255.255.255.0
+ ip access-group Manag_ACL in
+ ip nat inside
+ ip virtual-reassembly
+!
+interface FastEthernet0/1
+ ip address 172.16.48.13 255.255.255.0
+ ip nat outside
+ ip virtual-reassembly
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/2/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/2/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+router ospf 1
+ router-id 3.3.3.3
+ log-adjacency-changes
+ passive-interface FastEthernet0/1
+ network 10.2.3.0 0.0.0.7 area 0
+ default-information originate
+!
+ip forward-protocol nd
+no ip http server
+no ip http secure-server
+!
+!
+ip nat inside source list 1 interface FastEthernet0/1 overload
+ip route 0.0.0.0 0.0.0.0 172.16.48.254
+!
+ip access-list extended Data_ACL
+ permit ip host 192.168.13.20 any
+ permit ip host 192.168.13.10 any
+ deny   ip 192.168.13.0 0.0.0.255 192.168.23.0 0.0.0.255
+ deny   ip 192.168.13.0 0.0.0.255 192.168.33.0 0.0.0.255
+ permit ip any any
+ip access-list extended Manag_ACL
+ permit ip any host 192.168.13.20
+ permit ip any host 192.168.13.10
+ deny   ip 192.168.33.0 0.0.0.255 192.168.13.0 0.0.0.255
+ deny   ip 192.168.33.0 0.0.0.255 192.168.23.0 0.0.0.255
+ permit ip any any
+ip access-list extended TOIP_ACL
+ permit ip any host 192.168.13.20
+ permit ip any host 192.168.13.10
+ deny   ip 192.168.23.0 0.0.0.255 192.168.13.0 0.0.0.255
+ deny   ip 192.168.23.0 0.0.0.255 192.168.33.0 0.0.0.255
+ permit ip any any
+!
+access-list 1 permit 192.168.13.0 0.0.0.255
+access-list 1 permit 192.168.23.0 0.0.0.255
+access-list 1 permit 192.168.33.0 0.0.0.255
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+gatekeeper
+ shutdown
+!
+!
+line con 0
+line aux 0
+line vty 0 4
+ login local
+ transport input ssh
+!
+scheduler allocate 20000 1000
+end

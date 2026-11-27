@@ -1,0 +1,176 @@
+Using 3452 out of 524288 bytes
+!
+! Last configuration change at 01:24:37 UTC Tue Mar 2 1993
+!
+version 12.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname SR1
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+username admin privilege 15 secret 5 $1$eog.$P5r0i5dIznO/ZmKM607oS0
+no aaa new-model
+system mtu routing 1500
+!
+track 1 interface FastEthernet0/8 line-protocol
+ip routing
+ip domain-name lab.local
+!
+!
+!
+!
+!
+crypto pki trustpoint TP-self-signed-3906314752
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-3906314752
+ revocation-check none
+ rsakeypair TP-self-signed-3906314752
+!
+!
+crypto pki certificate chain TP-self-signed-3906314752
+ certificate self-signed 01 nvram:IOS-Self-Sig#1.cer
+!
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 10 priority 4096
+spanning-tree vlan 20 priority 8192
+!
+vlan internal allocation policy ascending
+!
+ip ssh time-out 60
+ip ssh version 2
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/1
+ switchport access vlan 13
+ switchport mode access
+ switchport voice vlan 23
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+ switchport access vlan 23
+ switchport mode access
+!
+interface FastEthernet0/3
+!
+interface FastEthernet0/4
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+ spanning-tree cost 4
+!
+interface FastEthernet0/8
+ no switchport
+ no ip address
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 13
+ switchport trunk allowed vlan 13,23,33
+ switchport mode trunk
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 13,23,33
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk encapsulation dot1q
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+ spanning-tree cost 4
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ network 10.1.4.0 0.0.0.7 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+!
+ip http server
+ip http secure-server
+!
+!
+!
+ip access-list extended DATA_TO_VOICE
+ permit ip host 192.168.10.34 any
+ permit udp host 192.168.10.25 eq bootps 192.168.20.0 0.0.0.255 eq bootpc
+ permit udp host 192.168.10.25 192.168.20.0 0.0.0.255
+ deny   ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit ip 192.168.10.0 0.0.0.255 any
+ip access-list extended VOICE_TO_DATA
+ permit udp any any eq bootps
+ permit udp any any eq bootpc
+ permit udp 192.168.20.0 0.0.0.255 host 192.168.10.25 eq tftp
+ permit udp 192.168.20.0 0.0.0.255 host 192.168.10.25
+ permit icmp 192.168.20.0 0.0.0.255 host 192.168.10.34
+ deny   ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+ permit ip 192.168.20.0 0.0.0.255 any
+!
+logging esm config
+!
+!
+!
+line con 0
+line vty 0 4
+ privilege level 15
+ login local
+ transport input ssh
+line vty 5 15
+ login local
+ transport input ssh
+!
+end
